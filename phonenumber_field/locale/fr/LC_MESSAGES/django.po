@@ -46,7 +46,7 @@ msgctxt "form field validation error"
 msgid ""
 "Ensure this value has no more than {max_length} characters, “{value}” is "
 "{length} characters long."
-msgstr ""
+msgstr "Assurez-vous que le numéro de téléphone n’ait pas plus de {max_length} caractères, “{value}” en contient {length}."
 
 #: modelfields.py
 msgid "Phone number"
