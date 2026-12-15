@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-phonenumber-field 5.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-01 18:06+0200\n"
+"POT-Creation-Date: 2026-12-15 10:02-0600\n"
 "PO-Revision-Date: 2021-07-28 21:06+0200\n"
 "Last-Translator: melanger\n"
 "Language-Team: Melanger.cz\n"
@@ -33,6 +33,14 @@ msgstr "Vložte platné telefonní číslo (např. {example_number})."
 msgctxt "{example_number} is a national phone number."
 msgid "Enter a valid phone number (e.g. {example_number})."
 msgstr "Vložte platné telefonní číslo (např. {example_number})."
+
+#: formfields.py
+#, python-brace-format
+msgctxt "form field validation error"
+msgid ""
+"Ensure this value has no more than {max_length} characters, “{value}” is "
+"{length} characters long."
+msgstr ""
 
 #: modelfields.py
 msgid "Phone number"
