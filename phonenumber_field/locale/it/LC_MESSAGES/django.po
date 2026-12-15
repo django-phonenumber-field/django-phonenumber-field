@@ -42,6 +42,14 @@ msgctxt "{example_number} is a national phone number."
 msgid "Enter a valid phone number (e.g. {example_number})."
 msgstr "Inserisci un numero di telefono valido (esempio: {example_number})."
 
+#: formfields.py
+#, python-brace-format
+msgctxt "form field validation error"
+msgid ""
+"Ensure this value has no more than {max_length} characters, “{value}” is "
+"{length} characters long."
+msgstr ""
+
 #: modelfields.py
 msgid "Phone number"
 msgstr "Numero di telefono"

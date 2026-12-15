@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-01 18:06+0200\n"
+"POT-Creation-Date: 2026-12-15 10:02-0600\n"
 "PO-Revision-Date: 2018-10-19 14:07+0300\n"
 "Last-Translator: Cristi Vîjdea <cristi@cvjd.me>\n"
 "Language-Team: \n"
@@ -39,6 +39,14 @@ msgstr "Introduceți un număr de telefon valid."
 msgctxt "{example_number} is a national phone number."
 msgid "Enter a valid phone number (e.g. {example_number})."
 msgstr "Introduceți un număr de telefon valid."
+
+#: formfields.py
+#, python-brace-format
+msgctxt "form field validation error"
+msgid ""
+"Ensure this value has no more than {max_length} characters, “{value}” is "
+"{length} characters long."
+msgstr ""
 
 #: modelfields.py
 msgid "Phone number"
