@@ -1,4 +1,7 @@
+from unittest import mock
+
 from django.test import SimpleTestCase, override_settings
+from django.utils.functional import lazy
 from rest_framework import renderers, serializers
 
 from phonenumber_field.phonenumber import PhoneNumber
@@ -68,7 +71,80 @@ class PhoneNumberSerializerTest(SimpleTestCase):
         serializer = PhoneNumberSerializer(data={"phone": "0612345678"})
         self.assertIs(serializer.is_valid(), False)
         self.assertEqual(serializer.validated_data, {})
-        self.assertEqual(serializer.errors, {"phone": ["Enter a valid phone number."]})
+        self.assertEqual(
+            serializer.errors,
+            {
+                "phone": [
+                    "Enter a valid phone number (e.g. 0121 234 5678) "
+                    "or a number with an international call prefix."
+                ]
+            },
+        )
+
+    def test_error_message_without_region(self):
+        class PhoneNumberSerializer(serializers.Serializer):
+            phone = PhoneNumberField()
+
+        serializer = PhoneNumberSerializer(data={"phone": "invalid"})
+        self.assertIs(serializer.is_valid(), False)
+        self.assertEqual(
+            serializer.errors,
+            {"phone": ["Enter a valid phone number (e.g. +12125552368)."]},
+        )
+
+    def test_error_message_uses_region(self):
+        class PhoneNumberSerializer(serializers.Serializer):
+            phone = PhoneNumberField(region="FR")
+
+        serializer = PhoneNumberSerializer(data={"phone": "invalid"})
+        self.assertIs(serializer.is_valid(), False)
+        self.assertEqual(
+            serializer.errors,
+            {
+                "phone": [
+                    "Enter a valid phone number (e.g. 01 23 45 67 89) "
+                    "or a number with an international call prefix."
+                ]
+            },
+        )
+
+    @override_settings(PHONENUMBER_DEFAULT_REGION="FR")
+    def test_error_message_uses_default_region(self):
+        class PhoneNumberSerializer(serializers.Serializer):
+            phone = PhoneNumberField()
+
+        serializer = PhoneNumberSerializer(data={"phone": "invalid"})
+        self.assertIs(serializer.is_valid(), False)
+        self.assertEqual(
+            serializer.errors,
+            {
+                "phone": [
+                    "Enter a valid phone number (e.g. 01 23 45 67 89) "
+                    "or a number with an international call prefix."
+                ]
+            },
+        )
+
+    def test_override_error_message_inline(self):
+        class PhoneNumberSerializer(serializers.Serializer):
+            phone = PhoneNumberField(
+                region="FR", error_messages={"invalid": "MY INLINE INVALID MESSAGE!"}
+            )
+
+        serializer = PhoneNumberSerializer(data={"phone": "invalid"})
+        self.assertIs(serializer.is_valid(), False)
+        self.assertEqual(serializer.errors, {"phone": ["MY INLINE INVALID MESSAGE!"]})
+
+    def test_error_message_lazy(self):
+        def fail_gettext(msgid):
+            raise Exception("gettext was called unexpectedly.")
+
+        with mock.patch(
+            "phonenumber_field.serializerfields.pgettext_lazy",
+            side_effect=lazy(fail_gettext, str),
+        ):
+            PhoneNumberField()
+            PhoneNumberField(region="FR")
 
     @override_settings(PHONENUMBER_DEFAULT_REGION="FR")
     def test_region_from_settings(self):

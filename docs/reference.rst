@@ -430,9 +430,14 @@ field <https://www.django-rest-framework.org/api-guide/fields/>`_, based on the
 The serialization format is controlled by the
 :setting:`PHONENUMBER_DEFAULT_FORMAT`.
 
+The ``invalid`` error message includes an example phone number: a national
+number for the field's region, or an international number when no region is
+set. Pass ``error_messages={"invalid": ...}`` to use your own message.
+
 .. autoclass:: phonenumber_field.serializerfields.PhoneNumberField
 
    .. automethod:: __init__
+   .. automethod:: invalid_message
 
 Usage
 -----
