@@ -210,7 +210,7 @@ class SplitPhoneNumberField(MultiValueField):
             if len(phonenumber_str) > self.max_length:
                 raise ValidationError(
                     format_lazy(
-                        pgettext_lazy(
+                        pgettext(
                             "form field validation error",
                             "Ensure this value has no more than {max_length} "
                             "characters, “{value}” is {length} characters long.",
