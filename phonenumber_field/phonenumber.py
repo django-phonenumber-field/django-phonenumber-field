@@ -158,6 +158,19 @@ def to_python(value, region=None):
     return phone_number
 
 
+def example_phone_number(region=None):
+    """
+    Return an example phone number for ``region``.
+
+    :arg str region: 2-letter country code as defined in ISO 3166-1. When not
+        supplied, an international (US) number is returned.
+    :returns: a :class:`PhoneNumber`, so the caller chooses the format
+    """
+    if region:
+        return to_python(phonenumbers.example_number(region))
+    return to_python("+12125552368")  # Ghostbusters
+
+
 def validate_region(region):
     if region is not None and region not in phonenumbers.SUPPORTED_REGIONS:
         raise ValueError(
