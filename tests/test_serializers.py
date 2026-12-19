@@ -75,8 +75,9 @@ class PhoneNumberSerializerTest(SimpleTestCase):
             serializer.errors,
             {
                 "phone": [
-                    "Enter a valid phone number (e.g. 0121 234 5678) "
-                    "or a number with an international call prefix."
+                    "Incorrect phone number. Expected a national number such as "
+                    "0121 234 5678, or an international number such as "
+                    "+441212345678."
                 ]
             },
         )
@@ -89,7 +90,12 @@ class PhoneNumberSerializerTest(SimpleTestCase):
         self.assertIs(serializer.is_valid(), False)
         self.assertEqual(
             serializer.errors,
-            {"phone": ["Enter a valid phone number (e.g. +12125552368)."]},
+            {
+                "phone": [
+                    "Incorrect phone number. Expected an international number "
+                    "such as +12125552368."
+                ]
+            },
         )
 
     def test_error_message_uses_region(self):
@@ -102,8 +108,9 @@ class PhoneNumberSerializerTest(SimpleTestCase):
             serializer.errors,
             {
                 "phone": [
-                    "Enter a valid phone number (e.g. 01 23 45 67 89) "
-                    "or a number with an international call prefix."
+                    "Incorrect phone number. Expected a national number such as "
+                    "01 23 45 67 89, or an international number such as "
+                    "+33123456789."
                 ]
             },
         )
@@ -119,8 +126,9 @@ class PhoneNumberSerializerTest(SimpleTestCase):
             serializer.errors,
             {
                 "phone": [
-                    "Enter a valid phone number (e.g. 01 23 45 67 89) "
-                    "or a number with an international call prefix."
+                    "Incorrect phone number. Expected a national number such as "
+                    "01 23 45 67 89, or an international number such as "
+                    "+33123456789."
                 ]
             },
         )
@@ -134,6 +142,17 @@ class PhoneNumberSerializerTest(SimpleTestCase):
         serializer = PhoneNumberSerializer(data={"phone": "invalid"})
         self.assertIs(serializer.is_valid(), False)
         self.assertEqual(serializer.errors, {"phone": ["MY INLINE INVALID MESSAGE!"]})
+
+    def test_override_error_message_in_subclass(self):
+        class MyPhoneNumberField(PhoneNumberField):
+            default_error_messages = {"invalid": "MY INVALID MESSAGE!"}
+
+        class PhoneNumberSerializer(serializers.Serializer):
+            phone = MyPhoneNumberField(region="FR")
+
+        serializer = PhoneNumberSerializer(data={"phone": "invalid"})
+        self.assertIs(serializer.is_valid(), False)
+        self.assertEqual(serializer.errors, {"phone": ["MY INVALID MESSAGE!"]})
 
     def test_error_message_lazy(self):
         def fail_gettext(msgid):

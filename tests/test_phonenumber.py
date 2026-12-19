@@ -1,7 +1,7 @@
 import phonenumbers
 from django.test import SimpleTestCase, override_settings
 
-from phonenumber_field.phonenumber import PhoneNumber
+from phonenumber_field.phonenumber import PhoneNumber, example_phone_number
 
 
 class PhoneNumberTest(SimpleTestCase):
@@ -36,6 +36,17 @@ class PhoneNumberTest(SimpleTestCase):
         self.assertEqual(phone.as_international, "+33 6 12 34 56 78")
         self.assertEqual(phone.as_national, "06 12 34 56 78")
         self.assertEqual(phone.as_rfc3966, "tel:+33-6-12-34-56-78")
+
+
+class ExamplePhoneNumberTest(SimpleTestCase):
+    def test_example_number_for_region(self):
+        # The national format of the region's example number.
+        self.assertEqual(example_phone_number("FR").as_national, "01 23 45 67 89")
+        self.assertEqual(example_phone_number("GB").as_national, "0121 234 5678")
+
+    def test_example_number_without_region(self):
+        self.assertEqual(example_phone_number().as_e164, "+12125552368")
+        self.assertEqual(example_phone_number(None).as_e164, "+12125552368")
 
 
 class PhoneNumberOrdering(SimpleTestCase):

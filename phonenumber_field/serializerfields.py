@@ -1,14 +1,26 @@
-import phonenumbers
 from django.conf import settings
 from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from phonenumber_field.phonenumber import PhoneNumber, to_python, validate_region
+from phonenumber_field.phonenumber import (
+    PhoneNumber,
+    example_phone_number,
+    to_python,
+    validate_region,
+)
+
+# The ``invalid`` message is built per instance, because it contains an example
+# number for the field's region. This default is kept so that a subclass
+# overriding ``default_error_messages`` still gets its own message.
+_INVALID_MESSAGE = _("Enter a valid phone number.")
 
 
 class PhoneNumberField(serializers.CharField):
+    default_error_messages = {"invalid": _INVALID_MESSAGE}
+
     def __init__(self, *args, region=None, **kwargs):
         """
         :keyword str region: 2-letter country code as defined in ISO 3166-1.
@@ -17,36 +29,30 @@ class PhoneNumberField(serializers.CharField):
         super().__init__(*args, **kwargs)
         validate_region(region)
         self.region = region or getattr(settings, "PHONENUMBER_DEFAULT_REGION", None)
-        if "invalid" not in (kwargs.get("error_messages") or {}):
-            self.error_messages["invalid"] = self.invalid_message()
 
-    def invalid_message(self):
-        """
-        Build the ``invalid`` error message, with an example phone number.
-
-        Mirrors :class:`phonenumber_field.formfields.PhoneNumberField`: the
-        example number is a national number when a region is set, and an
-        international number otherwise.
-
-        Override to customize the message, or pass
-        ``error_messages={"invalid": ...}`` to leave it untouched.
-        """
-        if self.region:
-            example_number = to_python(
-                phonenumbers.example_number(self.region)
-            ).as_national
-            error_message = pgettext_lazy(
-                "{example_number} is a national phone number.",
-                "Enter a valid phone number (e.g. {example_number}) "
-                "or a number with an international call prefix.",
-            )
-        else:
-            example_number = "+12125552368"  # Ghostbusters
-            error_message = pgettext_lazy(
-                "{example_number} is an international phone number.",
-                "Enter a valid phone number (e.g. {example_number}).",
-            )
-        return format_lazy(error_message, example_number=example_number)
+        if self.error_messages["invalid"] is _INVALID_MESSAGE:
+            example = example_phone_number(self.region)
+            if self.region:
+                self.error_messages["invalid"] = format_lazy(
+                    pgettext_lazy(
+                        "Incorrect phone number, with a national and an "
+                        "international example number.",
+                        "Incorrect phone number. Expected a national number such "
+                        "as {national_example}, or an international number such as "
+                        "{international_example}.",
+                    ),
+                    national_example=example.as_national,
+                    international_example=example.as_e164,
+                )
+            else:
+                self.error_messages["invalid"] = format_lazy(
+                    pgettext_lazy(
+                        "Incorrect phone number, with an international example number.",
+                        "Incorrect phone number. Expected an international number "
+                        "such as {example_number}.",
+                    ),
+                    example_number=example.as_e164,
+                )
 
     def to_internal_value(self, data):
         if isinstance(data, PhoneNumber):
