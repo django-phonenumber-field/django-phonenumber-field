@@ -3,6 +3,7 @@
 #
 # Ludovic Gasc <gmludo@gmail.com>, 2011.
 # Stéphane Raimbault <stephane.raimbault@gmail.com>, 2018
+# François Freitag <mail@franek.fr>, 2026
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
@@ -62,7 +63,9 @@ msgid ""
 "Incorrect phone number. Expected a national number such as "
 "{national_example}, or an international number such as "
 "{international_example}."
-msgstr ""
+msgstr "Numéro de téléphone invalide. Un numéro de téléphone au format "
+"national est attendu, par exemple {national_example}, ou un numéro au "
+"format international, par exemple {international_example}."
 
 #: serializerfields.py
 #, python-brace-format
@@ -70,9 +73,9 @@ msgctxt "Incorrect phone number, with an international example number."
 msgid ""
 "Incorrect phone number. Expected an international number such as "
 "{example_number}."
-msgstr ""
+msgstr "Numéro de téléphone invalide. Un numéro au format international est "
+"attendu, par exemple {example_number}."
 
 #: validators.py
 msgid "The phone number entered is not valid."
 msgstr "Le numéro saisi n'est pas valide."
-
