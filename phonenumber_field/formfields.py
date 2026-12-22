@@ -1,4 +1,3 @@
-import phonenumbers
 from django.conf import settings
 from django.core import validators
 from django.core.exceptions import ImproperlyConfigured, ValidationError
@@ -9,7 +8,11 @@ from django.utils.translation import pgettext, pgettext_lazy
 from phonenumbers import COUNTRY_CODE_TO_REGION_CODE, COUNTRY_CODES_FOR_NON_GEO_REGIONS
 
 from phonenumber_field import widgets
-from phonenumber_field.phonenumber import to_python, validate_region
+from phonenumber_field.phonenumber import (
+    example_phone_number,
+    to_python,
+    validate_region,
+)
 from phonenumber_field.validators import validate_international_phonenumber
 
 try:
@@ -51,16 +54,16 @@ class PhoneNumberField(CharField):
         super().__init__(*args, widget=widget, **kwargs)
 
         if "invalid" not in self.error_messages:
+            example = example_phone_number(self.region)
             if self.region:
-                number = phonenumbers.example_number(self.region)
-                example_number = to_python(number).as_national
+                example_number = example.as_national
                 error_message = pgettext_lazy(
                     "{example_number} is a national phone number.",
                     "Enter a valid phone number (e.g. {example_number}) "
                     "or a number with an international call prefix.",
                 )
             else:
-                example_number = "+12125552368"  # Ghostbusters
+                example_number = example.as_e164
                 error_message = pgettext_lazy(
                     "{example_number} is an international phone number.",
                     "Enter a valid phone number (e.g. {example_number}).",
@@ -195,8 +198,7 @@ class SplitPhoneNumberField(MultiValueField):
                 pass  # The parent class handles validation.
             else:
                 if region:
-                    number = phonenumbers.example_number(region)
-                    example_number = to_python(number).as_national
+                    example_number = example_phone_number(region).as_national
                     error_message = self.invalid_error_message()
                     self.error_messages["invalid"] = format_lazy(
                         error_message,

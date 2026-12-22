@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:02-0600\n"
+"POT-Creation-Date: 2026-12-22 21:47+0100\n"
 "PO-Revision-Date: 2020-09-30 18:32+0200\n"
 "Last-Translator: Joao Lopez <jslopez@csrg.inf.utfsm.cl>\n"
 "Language-Team: \n"
@@ -52,9 +52,24 @@ msgid "Phone number"
 msgstr "Número de teléfono"
 
 #: serializerfields.py
-msgid "Enter a valid phone number."
-msgstr "Ingrese un número de teléfono válido."
+#, python-brace-format
+msgctxt ""
+"Incorrect phone number, with a national and an international example number."
+msgid ""
+"Incorrect phone number. Expected a national number such as "
+"{national_example}, or an international number such as "
+"{international_example}."
+msgstr ""
+
+#: serializerfields.py
+#, python-brace-format
+msgctxt "Incorrect phone number, with an international example number."
+msgid ""
+"Incorrect phone number. Expected an international number such as "
+"{example_number}."
+msgstr ""
 
 #: validators.py
 msgid "The phone number entered is not valid."
 msgstr "El número de teléfono ingresado no es válido."
+

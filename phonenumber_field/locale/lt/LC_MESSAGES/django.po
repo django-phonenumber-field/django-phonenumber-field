@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 10:02-0600\n"
+"POT-Creation-Date: 2026-12-22 21:47+0100\n"
 "PO-Revision-Date: 2020-10-15 21:22+0300\n"
 "Last-Translator: KiraLT <info@kiralt.dev>\n"
 "Language-Team: Lithuanian (http://www.transifex.com/django/django)\n"
@@ -53,9 +53,24 @@ msgid "Phone number"
 msgstr "Telefono numeris"
 
 #: serializerfields.py
-msgid "Enter a valid phone number."
-msgstr "Įveskite teisingą telefono numerį."
+#, python-brace-format
+msgctxt ""
+"Incorrect phone number, with a national and an international example number."
+msgid ""
+"Incorrect phone number. Expected a national number such as "
+"{national_example}, or an international number such as "
+"{international_example}."
+msgstr ""
+
+#: serializerfields.py
+#, python-brace-format
+msgctxt "Incorrect phone number, with an international example number."
+msgid ""
+"Incorrect phone number. Expected an international number such as "
+"{example_number}."
+msgstr ""
 
 #: validators.py
 msgid "The phone number entered is not valid."
 msgstr "Įvestas telefono numeris nėra teisingas."
+
