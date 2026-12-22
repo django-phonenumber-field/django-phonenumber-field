@@ -128,7 +128,7 @@ Usage
    >>> form.is_valid()
    True
    >>> form.cleaned_data
-   {'number': PhoneNumber(country_code=1, national_number=6044011234, extension=None, italian_leading_zero=None, number_of_leading_zeros=None, country_code_source=1, preferred_domestic_carrier_code=None)}
+   {'number': PhoneNumber(country_code=1, national_number=6044011234, extension=None, italian_leading_zero=None, number_of_leading_zeros=None, raw_input='+1 604 401 1234', country_code_source=1, preferred_domestic_carrier_code=None)}
    >>> print_html(form.as_div())
    <div>
     <label for="id_number">
@@ -457,7 +457,7 @@ Usage
     >>> serializer.is_valid()
     True
     >>> serializer.validated_data
-    {'number': PhoneNumber(country_code=1, national_number=6044011234, extension=None, italian_leading_zero=None, number_of_leading_zeros=None, country_code_source=20, preferred_domestic_carrier_code=None)}
+    {'number': PhoneNumber(country_code=1, national_number=6044011234, extension=None, italian_leading_zero=None, number_of_leading_zeros=None, raw_input='604 401 1234', country_code_source=20, preferred_domestic_carrier_code=None)}
 
     # Using the PHONENUMBER_DEFAULT_FORMAT.
     >>> renderers.JSONRenderer().render(serializer.data)
