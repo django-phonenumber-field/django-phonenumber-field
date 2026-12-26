@@ -532,9 +532,10 @@ See :ref:`settings-format-choices`.
    When switching from a format that can represent extensions to a format that
    cannot, the **extension information is definitely lost**.
 
-   When using :setting:`PHONENUMBER_DB_FORMAT`\ ``="NATIONAL"``, changing the
-   :setting:`PHONENUMBER_DEFAULT_REGION` will cause phone numbers stored in the
-   database to be interpreted differently, resulting in data corruption.
+   When using :setting:`PHONENUMBER_DB_FORMAT`\ ``="NATIONAL"``, numbers are read
+   using the field's ``region`` or, if unspecified,
+   :setting:`PHONENUMBER_DEFAULT_REGION`. Changing that region can cause stored
+   numbers to be interpreted as numbers in a different country.
 
 .. setting:: PHONENUMBER_DEFAULT_FORMAT
 

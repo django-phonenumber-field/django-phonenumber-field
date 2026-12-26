@@ -102,7 +102,7 @@ class PhoneNumberField(models.CharField):
         return value
 
     def from_db_value(self, value, expression, connection):
-        return to_python(value)
+        return self.to_python(value)
 
     def contribute_to_class(self, cls, name, *args, **kwargs):
         super().contribute_to_class(cls, name, *args, **kwargs)
