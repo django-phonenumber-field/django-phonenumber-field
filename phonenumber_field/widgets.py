@@ -18,6 +18,8 @@ class PhoneNumberPrefixWidget(MultiWidget):
         if isinstance(value, PhoneNumber):
             region_code = region_code_for_number(value)
             national_number = national_significant_number(value)
+            if value.extension:
+                national_number += f" ext. {value.extension}"
             return [region_code, national_number]
         return [None, None]
 

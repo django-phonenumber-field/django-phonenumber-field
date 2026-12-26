@@ -1,7 +1,21 @@
 from django.test import SimpleTestCase, override_settings
 
+from phonenumber_field.formfields import SplitPhoneNumberField
 from phonenumber_field.phonenumber import PhoneNumber
 from phonenumber_field.widgets import RegionalPhoneNumberWidget
+
+
+class PhoneNumberPrefixWidgetTest(SimpleTestCase):
+    @override_settings(
+        PHONENUMBER_DEFAULT_FORMAT="INTERNATIONAL",
+        PHONENUMBER_DB_FORMAT="INTERNATIONAL",
+    )
+    def test_preserves_extension_when_editing_a_number(self):
+        number = PhoneNumber.from_string("+1 604-401-1234 ext. 0987")
+        field = SplitPhoneNumberField()
+        parts = field.widget.decompress(number)
+        self.assertEqual(parts, ["CA", "6044011234 ext. 0987"])
+        self.assertEqual(field.clean(parts).extension, "0987")
 
 
 class RegionalPhoneNumberWidgetTest(SimpleTestCase):
