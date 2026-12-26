@@ -492,6 +492,15 @@ class RegionPhoneNumberModelFieldTest(TestCase):
         m = models.FrenchPhoneOwner(cell_number="06 12 34 56 78")
         self.assertEqual(phonenumbers.parse("+33612345678"), m.cell_number)
 
+    @override_settings(
+        PHONENUMBER_DB_FORMAT="NATIONAL", PHONENUMBER_DEFAULT_REGION="NL"
+    )
+    def test_reads_national_number_using_field_region(self):
+        # The national number is also valid in the Netherlands.
+        owner = models.FrenchPhoneOwner.objects.create(cell_number="06 12 34 56 78")
+        owner.refresh_from_db()
+        self.assertEqual(owner.cell_number.as_e164, "+33612345678")
+
     def test_accepts_international_numbers(self):
         num = "+16042234567"
         m = models.FrenchPhoneOwner(cell_number=num)
