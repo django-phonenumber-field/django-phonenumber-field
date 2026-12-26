@@ -135,8 +135,8 @@ class SplitPhoneNumberField(MultiValueField):
         :keyword ~django.forms.MultiWidget widget: defaults to
             :class:`~phonenumber_field.widgets.PhoneNumberPrefixWidget`
         :keyword empty_value: value to use when the field is empty
-        :keyword int max_length: maximum length of the phone number, when
-            represented as :setting:`PHONENUMBER_DB_FORMAT`.
+        :keyword int max_length: maximum length of the stored number, including
+            any formatting specified by :setting:`PHONENUMBER_DB_FORMAT`.
         """
         validate_region(region)
         region = region or getattr(settings, "PHONENUMBER_DEFAULT_REGION", None)
@@ -206,9 +206,13 @@ class SplitPhoneNumberField(MultiValueField):
                     )
         clean_value = super().clean(value)
         if clean_value not in self.empty_values and self.max_length is not None:
-            phonenumber_str = clean_value.format_as(
-                getattr(settings, "PHONENUMBER_DB_FORMAT", "E164")
-            )
+            if clean_value.is_valid():
+                format_string = getattr(settings, "PHONENUMBER_DB_FORMAT", "E164")
+                fmt = clean_value.format_map[format_string]
+                phonenumber_str = clean_value.format_as(fmt)
+            else:
+                # The model stores short codes accepted by custom validators as-is.
+                phonenumber_str = clean_value.raw_input
             if len(phonenumber_str) > self.max_length:
                 raise ValidationError(
                     format_lazy(

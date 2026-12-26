@@ -2,7 +2,7 @@ from unittest import mock
 
 import phonenumbers
 from django import forms
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.test import SimpleTestCase, override_settings
 from django.utils import translation
 from django.utils.functional import lazy
@@ -638,6 +638,8 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
 
         form = TestForm({"phone_0": "FR", "phone_1": "1010"})
         self.assertIs(form.is_valid(), True)
+        field = ShortCodeSplitPhoneNumberField(max_length=4)
+        self.assertEqual(field.clean(["FR", "1010"]).raw_input, "1010")
 
     def test_formfield_with_maxlength_null(self):
         class TestForm(forms.Form):
@@ -687,15 +689,30 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
                 self.assertIs(form.is_valid(), True)
                 self.assertEqual(form.cleaned_data["phone"], "+61444444444")
 
-            with self.subTest("phone number exceeding max_length", model=model):
+            with self.subTest("E164 number at max_length", model=model):
                 form = TestForm(data={"phone_0": "FR", "phone_1": "33612345678"})
+                self.assertIs(form.is_valid(), True)
+                self.assertEqual(form.cleaned_data["phone"], "+33612345678")
+
+            with self.subTest("phone number exceeding max_length", model=model):
+                form = TestForm(data={"phone_0": "GB", "phone_1": "02079460018"})
                 self.assertIs(form.is_valid(), False)
                 self.assertEqual(
                     form.errors,
                     {
                         "phone": [
                             "Ensure this value has no more than 12 characters, "
-                            "“6 12 34 56 78” is 13 characters long."
+                            "“+442079460018” is 13 characters long."
                         ],
                     },
                 )
+
+    @override_settings(PHONENUMBER_DB_FORMAT="RFC3966")
+    def test_max_length_uses_db_format(self):
+        field = SplitPhoneNumberField(max_length=20)
+        message = (
+            "Ensure this value has no more than 20 characters, "
+            "“tel:+33-6-12-34-56-78” is 21 characters long."
+        )
+        with self.assertRaisesMessage(ValidationError, message):
+            field.clean(["FR", "612345678"])
