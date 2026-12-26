@@ -29,3 +29,8 @@ Projects that need to handle phone number extensions must set **both**
 :setting:`PHONENUMBER_DEFAULT_FORMAT` and :setting:`PHONENUMBER_DB_FORMAT` to
 an extension-compatible format, as described in
 :ref:`settings-format-choices`.
+
+With :class:`~phonenumber_field.formfields.SplitPhoneNumberField`, the
+extension stays in the phone number input when editing an existing number.
+For example, the Canadian number above appears as ``6044011234 ext. 987``
+with Canada selected.

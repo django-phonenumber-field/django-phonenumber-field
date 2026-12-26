@@ -721,3 +721,23 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
         )
         with self.assertRaisesMessage(ValidationError, message):
             field.clean(["FR", "612345678"])
+
+    @override_settings(
+        PHONENUMBER_DEFAULT_FORMAT="INTERNATIONAL",
+        PHONENUMBER_DB_FORMAT="INTERNATIONAL",
+    )
+    def test_preserves_extension_when_editing_a_number(self):
+        class TestForm(forms.Form):
+            phone = SplitPhoneNumberField()
+
+        form = TestForm(data={"phone_0": "CA", "phone_1": "6044011234 ext. 0987"})
+        self.assertIs(form.is_valid(), True)
+        self.assertEqual(
+            form.cleaned_data["phone"],
+            PhoneNumber.from_string("+16044011234 ext 0987"),
+        )
+        self.assertInHTML(
+            '<input type="tel" name="phone_1" value="6044011234 ext. 0987" '
+            'required id="id_phone_1">',
+            form.as_div(),
+        )
