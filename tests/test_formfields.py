@@ -638,6 +638,8 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
 
         form = TestForm({"phone_0": "FR", "phone_1": "1010"})
         self.assertIs(form.is_valid(), True)
+        field = ShortCodeSplitPhoneNumberField(max_length=4)
+        self.assertEqual(field.clean(["FR", "1010"]).raw_input, "1010")
 
     def test_formfield_with_maxlength_null(self):
         class TestForm(forms.Form):
