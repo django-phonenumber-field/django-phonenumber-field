@@ -1,4 +1,5 @@
 django
 djangorestframework
 phonenumberslite
+pydantic>=2
 sphinx-rtd-theme
