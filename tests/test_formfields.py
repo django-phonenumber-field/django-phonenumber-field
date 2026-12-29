@@ -687,15 +687,19 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
                 self.assertIs(form.is_valid(), True)
                 self.assertEqual(form.cleaned_data["phone"], "+61444444444")
 
-            with self.subTest("phone number exceeding max_length", model=model):
+            with self.subTest("E164 number at max_length", model=model):
                 form = TestForm(data={"phone_0": "FR", "phone_1": "33612345678"})
-                self.assertIs(form.is_valid(), False)
+                self.assertIs(form.is_valid(), True)
+                self.assertEqual(form.cleaned_data["phone"], "+33612345678")
+
+            with self.subTest("phone number exceeding max_length", model=model):
+                form = TestForm(data={"phone_0": "GB", "phone_1": "02079460018"})
                 self.assertEqual(
                     form.errors,
                     {
                         "phone": [
                             "Ensure this value has no more than 12 characters, "
-                            "“6 12 34 56 78” is 13 characters long."
+                            "“+442079460018” is 13 characters long."
                         ],
                     },
                 )
