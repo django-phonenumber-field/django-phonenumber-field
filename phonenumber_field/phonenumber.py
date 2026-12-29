@@ -63,6 +63,8 @@ class PhoneNumber(phonenumbers.PhoneNumber):
         return phonenumbers.is_valid_number(self)
 
     def format_as(self, format):
+        if format not in self.format_map.values():
+            raise ValueError(format)
         return phonenumbers.format_number(self, format)
 
     @property

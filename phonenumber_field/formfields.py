@@ -9,6 +9,7 @@ from phonenumbers import COUNTRY_CODE_TO_REGION_CODE, COUNTRY_CODES_FOR_NON_GEO_
 
 from phonenumber_field import widgets
 from phonenumber_field.phonenumber import (
+    PhoneNumber,
     example_phone_number,
     to_python,
     validate_region,
@@ -206,9 +207,9 @@ class SplitPhoneNumberField(MultiValueField):
                     )
         clean_value = super().clean(value)
         if clean_value not in self.empty_values and self.max_length is not None:
-            phonenumber_str = clean_value.format_as(
-                getattr(settings, "PHONENUMBER_DB_FORMAT", "E164")
-            )
+            format_string = getattr(settings, "PHONENUMBER_DB_FORMAT", "E164")
+            fmt = PhoneNumber.format_map[format_string]
+            phonenumber_str = clean_value.format_as(fmt)
             if len(phonenumber_str) > self.max_length:
                 raise ValidationError(
                     format_lazy(
