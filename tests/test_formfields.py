@@ -2,7 +2,7 @@ from unittest import mock
 
 import phonenumbers
 from django import forms
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.test import SimpleTestCase, override_settings
 from django.utils import translation
 from django.utils.functional import lazy
@@ -703,3 +703,13 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
                         ],
                     },
                 )
+
+    @override_settings(PHONENUMBER_DB_FORMAT="RFC3966")
+    def test_max_length_uses_db_format(self):
+        field = SplitPhoneNumberField(max_length=20)
+        message = (
+            "Ensure this value has no more than 20 characters, "
+            "“tel:+33-6-12-34-56-78” is 21 characters long."
+        )
+        with self.assertRaisesMessage(ValidationError, message):
+            field.clean(["FR", "612345678"])
