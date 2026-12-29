@@ -53,6 +53,28 @@ class InvalidPhoneNumberWithoutRawInputTest(SimpleTestCase):
         self.assertEqual(str(phone), "")
         self.assertFalse(phone)
 
+    def test_distinct_invalid_numbers_without_raw_input_are_not_equal(self):
+        french = PhoneNumber(country_code=33, national_number=123)
+        british = PhoneNumber(country_code=44, national_number=456)
+        self.assertNotEqual(french, british)
+        self.assertEqual(french, PhoneNumber(country_code=33, national_number=123))
+
+    @override_settings(
+        PHONENUMBER_DEFAULT_FORMAT="INTERNATIONAL",
+        PHONENUMBER_DB_FORMAT="E164",
+    )
+    def test_hash_is_based_on_components_not_formatted_string(self):
+        phone = PhoneNumber.from_string("+33612345678")
+        same = PhoneNumber.from_string("+33 6 12 34 56 78")
+        # Equality and hashing ignore raw_input variations and the
+        # display/database format settings for valid numbers.
+        self.assertEqual(phone, same)
+        self.assertEqual(hash(phone), hash(same))
+        self.assertIn(phone, {same})
+        # Containment in a set of strings is not supported: parse the
+        # string into a PhoneNumber to test for containment.
+        self.assertNotIn(phone, {"+33612345678"})
+
 
 class ExamplePhoneNumberTest(SimpleTestCase):
     def test_example_number_for_region(self):
