@@ -682,6 +682,11 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
                 self.assertIs(form.is_valid(), True)
                 self.assertEqual(form.cleaned_data["phone"], empty_value)
 
+            with self.subTest("long invalid phone number", model=model):
+                form = TestForm(data={"phone_0": "GB", "phone_1": "invalid_too_long"})
+                self.assertIs(form.is_valid(), False)
+                self.assertEqual(form.cleaned_data, {})
+
             with self.subTest("phone number within max_length", model=model):
                 form = TestForm(data={"phone_0": "AU", "phone_1": "0444444444"})
                 self.assertIs(form.is_valid(), True)
