@@ -1,7 +1,7 @@
 import phonenumbers
 from django.test import SimpleTestCase, override_settings
 
-from phonenumber_field.phonenumber import PhoneNumber, example_phone_number
+from phonenumber_field.phonenumber import PhoneNumber, example_phone_number, to_python
 
 
 class PhoneNumberTest(SimpleTestCase):
@@ -36,6 +36,22 @@ class PhoneNumberTest(SimpleTestCase):
         self.assertEqual(phone.as_international, "+33 6 12 34 56 78")
         self.assertEqual(phone.as_national, "06 12 34 56 78")
         self.assertEqual(phone.as_rfc3966, "tel:+33-6-12-34-56-78")
+
+
+class InvalidPhoneNumberWithoutRawInputTest(SimpleTestCase):
+    def test_str_of_empty_phone_number(self):
+        phone = PhoneNumber()
+        self.assertEqual(str(phone), "")
+        self.assertEqual(len(phone), 0)
+        self.assertFalse(phone)
+
+    def test_str_of_invalid_number_without_raw_input(self):
+        # Parsing without keep_raw_input leaves raw_input as None.
+        phone = to_python(phonenumbers.parse("+1000000000"))
+        self.assertFalse(phone.is_valid())
+        self.assertIsNone(phone.raw_input)
+        self.assertEqual(str(phone), "")
+        self.assertFalse(phone)
 
 
 class ExamplePhoneNumberTest(SimpleTestCase):

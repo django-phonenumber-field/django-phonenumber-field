@@ -46,7 +46,10 @@ class PhoneNumber(phonenumbers.PhoneNumber):
             fmt = self.format_map[format_string]
             return self.format_as(fmt)
         else:
-            return self.raw_input
+            # raw_input is None when the number was not parsed with
+            # keep_raw_input=True, e.g. an empty PhoneNumber() or a plain
+            # phonenumbers.PhoneNumber converted with to_python().
+            return self.raw_input or ""
 
     def __repr__(self):
         if not self.is_valid():
