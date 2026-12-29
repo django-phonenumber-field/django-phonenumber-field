@@ -701,6 +701,7 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
 
             with self.subTest("phone number exceeding max_length", model=model):
                 form = TestForm(data={"phone_0": "GB", "phone_1": "02079460018"})
+                self.assertIs(form.is_valid(), False)
                 self.assertEqual(
                     form.errors,
                     {
