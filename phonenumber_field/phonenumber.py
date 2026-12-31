@@ -46,7 +46,10 @@ class PhoneNumber(phonenumbers.PhoneNumber):
             fmt = self.format_map[format_string]
             return self.format_as(fmt)
         else:
-            return self.raw_input
+            # raw_input is None when the number was not parsed with
+            # keep_raw_input=True, e.g. an empty PhoneNumber() or a plain
+            # phonenumbers.PhoneNumber converted with to_python().
+            return self.raw_input or ""
 
     def __repr__(self):
         if not self.is_valid():
@@ -88,8 +91,8 @@ class PhoneNumber(phonenumbers.PhoneNumber):
 
     def __eq__(self, other):
         """
-        Override parent equality because we store only string representation
-        of phone number, so we must compare only this string representation
+        Override parent equality to accept comparison with str, and ignore
+        raw_input for valid numbers.
         """
         if other in validators.EMPTY_VALUES:
             return False
@@ -108,11 +111,7 @@ class PhoneNumber(phonenumbers.PhoneNumber):
         else:
             return False
 
-        format_string = getattr(settings, "PHONENUMBER_DB_FORMAT", "E164")
-        fmt = self.format_map[format_string]
-        self_str = self.format_as(fmt) if self.is_valid() else self.raw_input
-        other_str = other.format_as(fmt) if other.is_valid() else other.raw_input
-        return self_str == other_str
+        return self._identity_tuple() == other._identity_tuple()
 
     def __lt__(self, other):
         if isinstance(other, phonenumbers.PhoneNumber):
@@ -138,7 +137,28 @@ class PhoneNumber(phonenumbers.PhoneNumber):
         return self.format_as(fmt) < other.format_as(fmt)
 
     def __hash__(self):
-        return hash(str(self))
+        return hash(self._identity_tuple())
+
+    def _identity_tuple(self):
+        # effective_number_of_leading_zeros was introduced in phonenumbers
+        # 9.0.47.
+        number_of_leading_zeros = (
+            self.effective_number_of_leading_zeros()
+            if hasattr(self, "effective_number_of_leading_zeros")
+            else self.number_of_leading_zeros
+        )
+        return (
+            self.country_code,
+            self.national_number,
+            self.extension,
+            bool(self.italian_leading_zero),
+            # Ignore variations of raw_input, other components represent
+            # the normalized phone number.
+            None if self.is_valid() else self.raw_input,
+            number_of_leading_zeros,
+            # Ignore country_code_source, it depends on raw_input.
+            self.preferred_domestic_carrier_code,
+        )
 
 
 def to_python(value, region=None):
