@@ -9,7 +9,7 @@ from django.utils.functional import lazy
 from phonenumbers import COUNTRY_CODES_FOR_NON_GEO_REGIONS
 
 from phonenumber_field.formfields import PhoneNumberField, SplitPhoneNumberField
-from phonenumber_field.phonenumber import PhoneNumber
+from phonenumber_field.phonenumber import PhoneNumber, to_python
 from phonenumber_field.validators import validate_phonenumber
 from tests.models import (
     NullablePhoneNumber,
@@ -422,6 +422,21 @@ class SplitPhoneNumberFormFieldTest(SimpleTestCase):
             rendered_form,
             count=1,
         )
+
+    def test_initial_unparsable_number_shows_raw_input(self):
+        class TestForm(forms.Form):
+            phone = SplitPhoneNumberField()
+
+        invalid_numbers = (to_python("not a number"), "not a number")
+        for not_a_number in invalid_numbers:
+            form = TestForm(initial={"phone": not_a_number})
+            self.assertIs(form.is_valid(), False)
+            self.assertInHTML(
+                '<input type="tel" name="phone_1" value="not a number" required '
+                'id="id_phone_1">',
+                str(form),
+                count=1,
+            )
 
     def test_maxlength_not_in_select(self):
         # Regression test for #490
