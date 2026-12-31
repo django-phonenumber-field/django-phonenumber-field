@@ -16,12 +16,15 @@ class PhoneNumberPrefixWidget(MultiWidget):
 
     def decompress(self, value):
         if isinstance(value, PhoneNumber):
+            if value.national_number is None:
+                # Not parsable as a phone number, show what was entered.
+                return [None, value.raw_input]
             region_code = region_code_for_number(value)
             national_number = national_significant_number(value)
             if value.extension:
                 national_number += f" ext. {value.extension}"
             return [region_code, national_number]
-        return [None, None]
+        return [None, value]
 
 
 class RegionalPhoneNumberWidget(TextInput):
