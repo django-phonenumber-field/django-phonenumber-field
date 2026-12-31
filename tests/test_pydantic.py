@@ -1,4 +1,5 @@
 from typing import Annotated, Optional
+from unittest.mock import patch
 
 import phonenumbers
 from django.test import SimpleTestCase, override_settings
@@ -17,7 +18,7 @@ class FrenchContact(BaseModel):
 
 
 class PydanticPhoneNumberFieldTest(SimpleTestCase):
-    def assertInvalid(self, model, value):
+    def assertInvalid(self, model, value, message):
         with self.assertRaises(ValidationError) as cm:
             model(phone=value)
         (error,) = cm.exception.errors(include_url=False)
@@ -26,7 +27,7 @@ class PydanticPhoneNumberFieldTest(SimpleTestCase):
             {
                 "type": "phone_number",
                 "loc": ("phone",),
-                "msg": "The phone number entered is not valid.",
+                "msg": message,
                 "input": value,
             },
         )
@@ -61,18 +62,49 @@ class PydanticPhoneNumberFieldTest(SimpleTestCase):
             PhoneNumber.from_string("+33111"),
         ]:
             with self.subTest(value):
-                self.assertInvalid(Contact, value)
+                self.assertInvalid(
+                    Contact,
+                    value,
+                    "Incorrect phone number. Expected an international number "
+                    "such as +12125552368.",
+                )
 
     def test_region(self):
         contact = FrenchContact(phone="0612345678")
         self.assertEqual(contact.phone.as_e164, "+33612345678")
-        self.assertInvalid(FrenchContact, "(604) 401-1234")
+        self.assertInvalid(
+            FrenchContact,
+            "(604) 401-1234",
+            "Incorrect phone number. Expected a national number such as "
+            "01 23 45 67 89, or an international number such as +33123456789.",
+        )
+
+    def test_region_without_example_number(self):
+        with patch.object(
+            phonenumbers, "SUPPORTED_REGIONS", phonenumbers.SUPPORTED_REGIONS | {"AQ"}
+        ):
+
+            class AntarcticContact(BaseModel):
+                phone: Annotated[PhoneNumber, PhoneNumberField(region="AQ")]
+
+            self.assertInvalid(
+                AntarcticContact,
+                "invalid",
+                "Incorrect phone number. Expected an international number "
+                "such as +12125552368.",
+            )
 
     @override_settings(PHONENUMBER_DEFAULT_REGION="CA")
     def test_default_region(self):
         self.assertEqual(Contact(phone="(604) 401-1234").phone.as_e164, "+16044011234")
         self.assertEqual(
             FrenchContact(phone="0612345678").phone.as_e164, "+33612345678"
+        )
+        self.assertInvalid(
+            Contact,
+            "invalid",
+            "Incorrect phone number. Expected a national number such as "
+            "(506) 234-5678, or an international number such as +15062345678.",
         )
 
     def test_unknown_region(self):

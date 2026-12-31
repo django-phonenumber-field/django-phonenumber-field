@@ -1,12 +1,18 @@
 import phonenumbers
-from django.utils.translation import gettext as _
+from django.conf import settings
+from django.utils.translation import pgettext
 from pydantic_core import (
     PydanticCustomError,
     PydanticSerializationUnexpectedValue,
     core_schema,
 )
 
-from phonenumber_field.phonenumber import PhoneNumber, to_python, validate_region
+from phonenumber_field.phonenumber import (
+    PhoneNumber,
+    example_phone_number,
+    to_python,
+    validate_region,
+)
 
 
 class PhoneNumberField:
@@ -50,9 +56,28 @@ class PhoneNumberField:
             phone_number = to_python(value, region=self.region)
             if isinstance(phone_number, PhoneNumber) and phone_number.is_valid():
                 return phone_number
-        raise PydanticCustomError(
-            "phone_number", _("The phone number entered is not valid.")
-        )
+        region = self.region or getattr(settings, "PHONENUMBER_DEFAULT_REGION", None)
+        example = example_phone_number(region) if region else None
+        if example is not None:
+            message = pgettext(
+                "Incorrect phone number, with a national and an "
+                "international example number.",
+                "Incorrect phone number. Expected a national number such "
+                "as {national_example}, or an international number such as "
+                "{international_example}.",
+            ).format(
+                national_example=example.as_national,
+                international_example=example.as_e164,
+            )
+        else:
+            example = example_phone_number()
+            message = pgettext(
+                "Incorrect phone number, with an international example number.",
+                "Incorrect phone number. Expected an international number "
+                "such as {example_number}.",
+            ).format(example_number=example.as_e164)
+        # Without an error context, Pydantic leaves braces in the message literal.
+        raise PydanticCustomError("phone_number", message)
 
     @staticmethod
     def _serialize(value):
