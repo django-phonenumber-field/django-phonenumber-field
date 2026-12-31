@@ -464,6 +464,47 @@ Usage
     b'{"number":"+16044011234"}'
 
 
+Pydantic field
+==============
+
+Annotate a :class:`~phonenumber_field.phonenumber.PhoneNumber` with
+:class:`~phonenumber_field.pydantic.PhoneNumberField` to use it in a `Pydantic
+<https://docs.pydantic.dev/>`_ model.
+
+The field accepts an :class:`str` or a phone number instance. The format of the
+number in JSON is controlled by the :setting:`PHONENUMBER_DEFAULT_FORMAT`.
+
+.. important:: Requires Pydantic 2.
+
+.. autoclass:: phonenumber_field.pydantic.PhoneNumberField
+
+   .. automethod:: __init__
+
+Usage
+-----
+
+.. doctest:: pydantic
+
+    >>> from typing import Annotated
+    >>> from pydantic import BaseModel
+    >>> from phonenumber_field.phonenumber import PhoneNumber
+    >>> from phonenumber_field.pydantic import PhoneNumberField
+
+    >>> class Customer(BaseModel):
+    ...     number: Annotated[PhoneNumber, PhoneNumberField(region="CA")]
+    ...     # An optional phone number.
+    ...     fax: Annotated[PhoneNumber, PhoneNumberField(region="CA")] | None = None
+    ...
+
+    >>> customer = Customer(number="604 401 1234")
+    >>> customer.number
+    PhoneNumber(country_code=1, national_number=6044011234, extension=None, italian_leading_zero=None, number_of_leading_zeros=None, raw_input='604 401 1234', country_code_source=20, preferred_domestic_carrier_code=None)
+
+    # Using the PHONENUMBER_DEFAULT_FORMAT.
+    >>> customer.model_dump_json()
+    '{"number":"+16044011234","fax":null}'
+
+
 Validator
 =========
 
